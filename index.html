@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Производственный процесс разработки ПО</title>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d2e;--surface2:#222537;--border:#2e3250;--accent:#5c6cfa;--accent2:#7c8cf8;--green:#22c55e;--yellow:#f59e0b;--cyan:#06b6d4;--purple:#a855f7;--text:#e2e8f0;--muted:#94a3b8;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.6}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px}
+header{padding:32px 0 24px;border-bottom:1px solid var(--border);margin-bottom:32px}
+header h1{font-size:22px;font-weight:700;color:#fff}
+header p{color:var(--muted);margin-top:6px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:28px}
+.tab{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+.tab:hover{border-color:var(--accent2);color:var(--text)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.pipeline{display:flex;align-items:stretch;overflow-x:auto;padding-bottom:12px;margin-bottom:32px}
+.arrow-sep{display:flex;align-items:center;color:var(--muted);font-size:20px;padding:0 2px;flex-shrink:0}
+.stage-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;min-width:115px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.stage-box:hover,.stage-box.selected{border-color:var(--accent);background:var(--surface2)}
+.stage-box .num{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stage-box .sname{font-size:12px;font-weight:600;color:var(--text)}
+.badge{display:inline-block;margin-top:6px;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600}
+.stage-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.stage-detail h2{font-size:17px;font-weight:700;margin-bottom:4px;color:#fff}
+.goal{color:var(--muted);font-size:13px;margin-bottom:20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+.scard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.scard h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.scard h3.dor{color:var(--cyan)}.scard h3.dod{color:var(--green)}
+.scard h3.art{color:var(--yellow)}.scard h3.trk{color:var(--purple)}.scard h3.git{color:var(--accent2)}
+.cl{list-style:none}
+.cl li{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;font-size:13px}
+.cl li::before{content:"";width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px}
+.cl.dor li::before{border-color:var(--cyan)}.cl.dod li::before{border-color:var(--green)}
+.matrix-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface2);color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:var(--surface2)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin:2px 2px 2px 0;font-weight:500}
+.tag.jira{background:#1d4ed840;color:#93c5fd;border:1px solid #1d4ed860}
+.tag.conf{background:#0284c740;color:#7dd3fc;border:1px solid #0284c760}
+.tag.git{background:#7c3aed40;color:#c4b5fd;border:1px solid #7c3aed60}
+.def-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+@media(max-width:720px){.def-grid{grid-template-columns:1fr}}
+.def-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.def-card h2{font-size:15px;font-weight:700;margin-bottom:8px}
+.def-card p{color:var(--muted);font-size:13px}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tip-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.tip-card .icon{font-size:22px;margin-bottom:8px}
+.tip-card h3{font-size:13px;font-weight:600;margin-bottom:4px;color:#fff}
+.tip-card p{font-size:12px;color:var(--muted)}
+.sec-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:16px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>&#x1F680; Производственный процесс разработки ПО</h1>
+    <p>Helicopter view &middot; Jira &middot; Confluence &middot; GitLab &middot; DevOps (GitLab CI / Helm / ArgoCD / k8s)</p>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-panel="overview">Обзор</div>
+    <div class="tab" data-panel="stages">Этапы</div>
+    <div class="tab" data-panel="matrix">Матрица артефактов</div>
+    <div class="tab" data-panel="defs">DoR / DoD</div>
+    <div class="tab" data-panel="dashboard">Дашборд руководителя</div>
+  </div>
+
+  <div id="panel-overview" class="panel active">
+    <p class="sec-title">Глоссарий и ключевые понятия процесса</p>
+
+    <div class="def-grid" id="glossary-grid">
+
+      <div class="def-card"><h2 style="color:var(--cyan)">Definition of Ready (DoR)</h2>
+        <p>Чек-лист критериев, которым должна соответствовать задача или user story, прежде чем команда берёт её в работу. Включает: понятное описание, acceptance criteria, оценку трудозатрат и отсутствие блокирующих зависимостей.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--green)">Definition of Done (DoD)</h2>
+        <p>Общий для команды чек-лист качества и полноты. Задача считается выполненной, когда код написан, прошёл ревью, покрыт тестами, задокументирован и успешно задеплоен в целевое окружение.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--yellow)">Epic / Story / Task / Sub-task</h2>
+        <p><b>Epic</b> — крупный блок работы (фича, модуль). <b>Story</b> — бизнес-сценарий от лица пользователя. <b>Task</b> — техническая задача реализации. <b>Sub-task</b> — атомарная единица работы внутри Task/Story. Все уровни фиксируются в Jira и связываются с Confluence-страницами.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--purple)">Acceptance Criteria (AC)</h2>
+        <p>Набор условий, при выполнении которых Story/Task считается реализованной корректно. Формулируются в формате Given/When/Then или простых утверждений. Являются основой для тест-кейсов и DoD.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--accent2)">Architecture Decision Record (ADR)</h2>
+        <p>Документ в Confluence, фиксирующий архитектурное решение: контекст проблемы, рассмотренные альтернативы, принятое решение и его последствия. Обязателен для ключевых технологических выборов.</p></div>
+
+      <div class="def-card"><h2 style="color:#f87171">Worklog / Time Tracking</h2>
+        <p>Фиксация фактически затраченного времени на задачу в Jira (поле «Списание времени»). Используется для сравнения оценки и факта, калибровки будущих оценок и отчётности руководителя на дашборде.</p></div>
+
+      <div class="def-card"><h2 style="color:#34d399">Story Points (SP)</h2>
+        <p>Относительная оценка сложности задачи командой. Не привязана к часам — отражает объём работы, неопределённость и риски. Проставляются на этапе Refinement; используются для velocity и планирования спринтов.</p></div>
+
+      <div class="def-card"><h2 style="color:#fb923c">Feature Branch / Git Flow</h2>
+        <p>Практика изоляции изменений в отдельных ветках: <code>feature/JIRA-123-name</code>, <code>bugfix/JIRA-456-fix</code>, <code>hotfix/...</code>. Ветка живёт до merge в основную, после чего удаляется. Protected branches запрещают прямые коммиты в <code>main</code>/<code>develop</code>.</p></div>
+
+      <div class="def-card"><h2 style="color:#a78bfa">Merge Request (MR)</h2>
+        <p>Запрос на слияние ветки в GitLab с обязательными элементами: описание изменений по шаблону, ссылка на Jira-задачу, прохождение CI-пайплайна, code review и получение N approvals. MR — основной инструмент контроля качества кода.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--cyan)">CI/CD Pipeline (GitLab CI)</h2>
+        <p>Автоматизированный конвейер сборки, тестирования и публикации. Стадии: <b>build → test → lint → publish → deploy</b>. Описывается в <code>.gitlab-ci.yml</code>. Успешный пайплайн — обязательное условие merge и деплоя.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--green)">Helm + ArgoCD + k8s</h2>
+        <p><b>Helm</b> — пакетный менеджер для Kubernetes: чарты описывают манифесты окружений. <b>ArgoCD</b> — GitOps-инструмент непрерывной доставки: синхронизирует состояние кластера с Git-репозиторием конфигураций. <b>k8s</b> — оркестратор контейнеров.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--yellow)">Release Notes</h2>
+        <p>Документ в Confluence, описывающий состав релиза: список задач (по Fix Version из Jira), изменения схемы БД и миграции, известные проблемы и инструкции по откату. Создаётся до деплоя в прод и согласуется с владельцем продукта.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--purple)">Traceability Matrix</h2>
+        <p>Таблица соответствия бизнес-требований системным требованиям, задачам разработки и тест-кейсам. Позволяет убедиться, что каждое требование покрыто реализацией и тестами. Ведётся в Confluence и обновляется на этапе Refinement.</p></div>
+
+      <div class="def-card"><h2 style="color:#f87171">RCA (Root Cause Analysis)</h2>
+        <p>Анализ первопричины инцидента или дефекта. Проводится после каждого значимого инцидента в продакшне; результат фиксируется в Jira-задаче и Confluence KB-статье с перечнем корректирующих действий и ответственных.</p></div>
+
+      <div class="def-card"><h2 style="color:#34d399">SLO / SLA / MTTR</h2>
+        <p><b>SLO</b> (Service Level Objective) — внутренняя цель по уровню доступности/латентности. <b>SLA</b> — соглашение с заказчиком. <b>MTTR</b> (Mean Time To Recovery) — среднее время восстановления после инцидента. Метрики отображаются на дашборде руководителя.</p></div>
+
+      <div class="def-card"><h2 style="color:var(--accent2)">Дашборд руководителя</h2>
+        <p>Внешний FE/BE сервис, агрегирующий данные из Jira API (и в перспективе GitLab API). Показывает воронку задач по этапам, lead/cycle time, просроченные дедлайны, open MR, green build rate, дефекты на релиз и MTTR.</p></div>
+
+    </div>
+  </div>
+
+  <div id="panel-stages" class="panel">
+    <p class="sec-title">Выберите этап для подробного описания</p>
+    <div class="pipeline" id="pipeline2"></div>
+    <div id="detail2"></div>
+  </div>
+
+  <div id="panel-matrix" class="panel">
+    <p class="sec-title">Матрица этапов и ключевых артефактов</p>
+    <div class="matrix-wrap"><table id="matrix-table"></table></div>
+  </div>
+
+  <div id="panel-defs" class="panel">
+    <p class="sec-title">DoR и DoD по всем этапам</p>
+    <div id="defs-content"></div>
+  </div>
+
+  <div id="panel-dashboard" class="panel">
+    <p class="sec-title">Рекомендуемые виджеты дашборда руководителя</p>
+    <div class="tips" id="dashboard-tips"></div>
+  </div>
+</div>
+<script>
+(function() {
+  var STAGES = [
+    { id:"analysis", num:"01", name:"Предпроектная аналитика", color:"#0e7490", badge:"Discovery", jiraStatus:"Idea / Discovery",
+      goal:"Сформировать контекст, цели и ограничения продукта/проекта, зафиксированные в понятном для стейкхолдеров виде.",
+      dor:["Назначен заказчик/владелец продукта","Сформулирована бизнес-проблема или возможность","Понимание сроков, бюджета и ограничений"],
+      dod:["Confluence-страница Vision/Charter создана и согласована","В Jira создан Epic с ссылкой на Confluence","Заказчик утвердил документ (зафиксировано в Jira-комментарии)"],
+      artifacts:["Confluence: Vision/Charter","Список стейкхолдеров","High-level roadmap","Context Diagram","Jira: Epic + задачи"],
+      tracking:["Оценки (SP / человеко-часы) по задачам этапа","Worklog для калибровки оценок","Ссылки к Confluence-страницам"],
+      git:[]},
+    { id:"biz", num:"02", name:"Бизнес-требования", color:"#7c3aed", badge:"Analysis", jiraStatus:"Analysis",
+      goal:"Преобразовать видение в проработанные бизнес-требования и пользовательские сценарии.",
+      dor:["Утверждён Vision/Charter","Определены целевые пользовательские сегменты","Известны ключевые бизнес-метрики"],
+      dod:["BRD создан и согласован в Confluence","Backlog Epics/Stories сформирован в Jira","Каждая Story: описание, черновые AC, приоритет, первичная оценка","Стейкхолдеры приняли документы"],
+      artifacts:["Confluence: BRD","BPMN/UML Activity диаграммы (AS-IS / TO-BE)","Таблицы требований","Jira: Epics/Stories"],
+      tracking:["Прогресс заполнения backlog","Доля оцененного vs неоцененного scope"],
+      git:[]},
+    { id:"arch", num:"03", name:"Архитектура", color:"#6d28d9", badge:"Architecture", jiraStatus:"Architecture",
+      goal:"Определить целевую архитектуру системы и основные технические решения.",
+      dor:["Сформированы ключевые бизнес-требования","Определены нефункциональные требования (SLA, нагрузка, безопасность)"],
+      dod:["ADR / Архитектурный обзор создан в Confluence","Диаграммы: Context + Component","Bounded contexts, микросервисы, интеграции описаны","Техдолг-задачи/спайки привязаны к Epic-ам"],
+      artifacts:["Confluence: ADR","Архитектурные диаграммы (PlantUML, draw.io)","Jira: Spike/Tech Task со ссылками на ADR"],
+      tracking:["Jira-доска архитектурных задач","Worklog по архитектурным спайкам"],
+      git:[]},
+    { id:"infra", num:"04", name:"Инфраструктура и DevOps", color:"#059669", badge:"Tech Setup", jiraStatus:"Tech Setup",
+      goal:"Подготовить инфраструктуру и CI/CD-конвейер для безопасной и повторяемой поставки изменений.",
+      dor:["Есть архитектурный обзор","Определён перечень окружений (dev, test, stage, prod)","Требования к observability и безопасности уточнены"],
+      dod:["Репозитории GitLab созданы с ветковыми политиками","Helm-чарты для всех окружений","GitLab CI: сборка, тест, деплой в dev/test","ArgoCD настроен для stage/prod","Confluence: документация пайплайнов и откатов"],
+      artifacts:["GitLab: .gitlab-ci.yml","Helm-чарты","ArgoCD-приложения","Confluence: инфрадокументация"],
+      tracking:["GitLab CI: % успешных пайплайнов","ArgoCD: статус синхронизации","Jira: техдолг по инфра"],
+      git:["Репозитории и protected branches настроены","Шаблон MR описания создан","CODEOWNERS файлы"]},
+    { id:"srs", num:"05", name:"Системные требования", color:"#b45309", badge:"Refinement", jiraStatus:"Refinement",
+      goal:"Разложить бизнес-требования на системные и модульные требования, достаточные для реализации и тестирования.",
+      dor:["Утверждены архитектурные решения","Есть приоритизированный backlog"],
+      dod:["Системные требования по модулям/сервисам описаны в Confluence","OpenAPI/Swagger спецификации готовы","Story декомпозированы в Tech Task/Sub-task с AC","Техлид утвердил (Jira-комментарий/label)"],
+      artifacts:["Confluence: SRS, API-спецификации (OpenAPI)","ER-диаграммы","Jira: связи Story - Tech Task"],
+      tracking:["Traceability matrix в Confluence","Покрытие бизнес-требований системными"],
+      git:[]},
+    { id:"dev", num:"06", name:"Разработка", color:"#1d4ed8", badge:"In Progress", jiraStatus:"In Progress > In Review",
+      goal:"Реализовать функциональность в коде с соблюдением стандартов качества, git-процесса и автоматических проверок.",
+      dor:["Задача имеет статус Ready for Dev","Заполнены: описание, AC, оценка, приоритет, компоненты","Нет блокирующих зависимостей"],
+      dod:["Код реализован в feature-ветке, привязанной к Jira-задаче","Unit/integration тесты написаны и проходят в CI","MR оформлен: описание, ссылка на Jira, шаблон","MR прошёл code review и получил approve","Ветка смёржена и удалена после merge","Документация обновлена (Confluence, README)"],
+      artifacts:["Git-ветки feature/JIRA-123-name","Коммиты: JIRA-123: short summary","Merge Request с шаблоном","Обновлённые README / Confluence-страницы"],
+      tracking:["Jira Worklog на задаче","Статус: In Progress > In Review > Ready for Test","Дашборд: кол-во открытых MR, среднее время цикла"],
+      git:["Ветки: feature/JIRA-123-short-name, bugfix/JIRA-456-fix","Коммиты: JIRA-123: краткое описание (атомарные)","MR: шаблон + ссылка на Jira + N approvals","Protected branches: запрет прямых коммитов","Успешный CI-пайплайн обязателен для merge"]},
+    { id:"test", num:"07", name:"Тестирование", color:"#d97706", badge:"QA", jiraStatus:"Ready for Test > Done",
+      goal:"Проверить реализованный функционал на соответствие требованиям, обеспечить регрессионное покрытие.",
+      dor:["Задача имеет статус Ready for Test","Сборка доступна в тестовом окружении","Acceptance criteria и тест-кейсы оформлены"],
+      dod:["Тест-кейсы созданы и выполнены","Все Critical/High дефекты исправлены или задокументированы","Статус задачи переведён в Done / Ready for Release","Отчёт о тестировании в Confluence или Jira"],
+      artifacts:["Test cases (TMS / Jira)","Дефекты, привязанные к задачам","GitLab CI: отчёты автотестов","Отчёт о тестировании в Confluence"],
+      tracking:["Дефекты по severity","% задач, прошедших тест с первого раза","Green build rate в GitLab CI"],
+      git:["GitLab CI: автотесты при каждом push в MR","Обязательный green pipeline перед approve"]},
+    { id:"release", num:"08", name:"Публикация (Релиз)", color:"#0f766e", badge:"Released", jiraStatus:"Ready for Release > Released",
+      goal:"Безопасно доставить инкремент в продуктивное окружение, зафиксировать состав релиза, обеспечить откат.",
+      dor:["Собран release candidate с успешными CI","Все задачи релиза с DoD","Smoke-тесты пройдены на stage"],
+      dod:["Деплой выполнен через GitLab CI + ArgoCD/Helm","Smoke-тесты на prod пройдены","Release Notes в Confluence созданы","Jira: версии отмечены, задачи привязаны к Fix Version"],
+      artifacts:["GitLab: release tag","ArgoCD: история синхронизаций","Confluence: Release Notes","Jira: Fix Version"],
+      tracking:["Lead time to production","Кол-во инцидентов после релиза","История деплоев в ArgoCD"],
+      git:["Release tag: v1.2.3","Changelog из коммитов / Jira API","Релизная ветка для hotfix при необходимости"]},
+    { id:"ops", num:"09", name:"Сопровождение", color:"#334155", badge:"Operations", jiraStatus:"Support / Operations",
+      goal:"Обеспечить стабильную работу системы, обработку инцидентов и обратную связь для развития продукта.",
+      dor:["Описан регламент поддержки и SLO/SLA","Настроены каналы приёма обращений и алёртов"],
+      dod:["Инцидент оформлен в Jira с описанием, severity, ссылкой на релиз","RCA выполнен, определены действия по предотвращению","Задачи для улучшений добавлены в backlog"],
+      artifacts:["Jira: инциденты / баги","Confluence: KB-статьи, известные проблемы","Ссылки на дашборды мониторинга"],
+      tracking:["MTTR (среднее время восстановления)","Кол-во инцидентов на релиз","Доля повторяющихся инцидентов"],
+      git:[]}
+  ];
+
+  var TIPS = [
+    {icon:"🌊", title:"Воронка по этапам", desc:"Количество задач на каждом этапе. Jira API: фильтрация по status и fixVersion."},
+    {icon:"⏱", title:"Lead / Cycle Time", desc:"Среднее время от создания до Done. Jira API: changelog statusCategory."},
+    {icon:"🚨", title:"Просроченные дедлайны", desc:"Задачи, где dueDate < today и status != Done. Группировка по этапу."},
+    {icon:"📋", title:"Покрытие backlog оценками", desc:"Доля задач со story points. Jira API: customfield_10016."},
+    {icon:"🔀", title:"Открытые MR", desc:"Кол-во открытых MR и среднее время до merge. GitLab API: /projects/:id/merge_requests."},
+    {icon:"✅", title:"Green Build Rate", desc:"Процент успешных пайплайнов. GitLab API: /projects/:id/pipelines?status=success."},
+    {icon:"🐞", title:"Дефекты на релиз", desc:"Баги по версии. Jira API: issuetype=Bug AND fixVersion=X."},
+    {icon:"🔁", title:"MTTR", desc:"Среднее время восстановления. Jira API: issue type Incident, changelog."}
+  ];
+
+  var sel = [null, null];
+
+  function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function liItems(arr, cls) {
+    cls = cls || "";
+    return arr.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+  }
+
+  function renderDetail(containerId, s) {
+    var gitBlock = "";
+    if (s.git.length) {
+      gitBlock = "<div class='scard'><h3 class='git'>Git / MR</h3><ul class='cl'>"+liItems(s.git)+"</ul></div>";
+    }
+    document.getElementById(containerId).innerHTML =
+      "<div class='stage-detail'>" +
+        "<h2>"+s.num+". "+esc(s.name)+"</h2>" +
+        "<div class='goal'>"+esc(s.goal)+"</div>" +
+        "<div class='cols'>" +
+          "<div class='scard'><h3 class='dor'>Definition of Ready</h3><ul class='cl dor'>"+liItems(s.dor)+"</ul></div>" +
+          "<div class='scard'><h3 class='dod'>Definition of Done</h3><ul class='cl dod'>"+liItems(s.dod)+"</ul></div>" +
+          "<div class='scard'><h3 class='art'>Артефакты</h3><ul class='cl'>"+liItems(s.artifacts)+"</ul></div>" +
+          "<div class='scard'><h3 class='trk'>Трекинг и метрики</h3><ul class='cl'>"+liItems(s.tracking)+"</ul></div>" +
+          gitBlock +
+        "</div>" +
+        "<div style='margin-top:12px'><span style='font-size:12px;color:var(--muted)'>Jira-статус: </span>" +
+          "<span style='display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;background:#1d4ed840;color:#93c5fd;border:1px solid #1d4ed860;font-weight:600'>"+esc(s.jiraStatus)+"</span>" +
+        "</div>" +
+      "</div>";
+  }
+
+  function renderPipeline(pipeId, detailId, selIdx) {
+    var wrap = document.getElementById(pipeId);
+    wrap.innerHTML = "";
+    STAGES.forEach(function(s, i) {
+      if (i > 0) {
+        var sep = document.createElement("div");
+        sep.className = "arrow-sep";
+        sep.textContent = "›";
+        wrap.appendChild(sep);
+      }
+      var box = document.createElement("div");
+      box.className = "stage-box" + (sel[selIdx] === s.id ? " selected" : "");
+      box.innerHTML =
+        "<div class='num'>"+s.num+"</div>" +
+        "<div class='sname'>"+esc(s.name)+"</div>" +
+        "<span class='badge' style='background:"+s.color+"22;color:"+s.color+";border:1px solid "+s.color+"50'>"+esc(s.badge)+"</span>";
+      box.addEventListener("click", (function(stage, si, pid, did){
+        return function(){
+          sel[si] = stage.id;
+          renderPipeline(pid, did, si);
+          renderDetail(did, stage);
+        };
+      })(s, selIdx, pipeId, detailId));
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderMatrix() {
+    var t = document.getElementById("matrix-table");
+    if (t.tHead) return;
+    var cols = ["Этап","Статус Jira","Ключевые DoR","Ключевые DoD","Основные артефакты"];
+    var html = "<thead><tr>"+cols.map(function(c){return "<th>"+c+"</th>";}).join("")+"</tr></thead><tbody>";
+    STAGES.forEach(function(s){
+      var tags = s.artifacts.map(function(a){
+        var al = a.toLowerCase();
+        var cls = al.indexOf("jira")!==-1?"jira": (al.indexOf("gitlab")!==-1||al.indexOf(".yml")!==-1||al.indexOf("helm")!==-1||al.indexOf("argocd")!==-1?"git":"conf");
+        return "<span class='tag "+cls+"'>"+esc(a)+"</span>";
+      }).join("");
+      var dori = s.dor.slice(0,2).map(function(x){return "<div style='font-size:12px;margin-bottom:4px'>&#x2022; "+esc(x)+"</div>";}).join("");
+      var dodi = s.dod.slice(0,2).map(function(x){return "<div style='font-size:12px;margin-bottom:4px'>&#x2022; "+esc(x)+"</div>";}).join("");
+      html += "<tr>"+
+        "<td><strong>"+s.num+". "+esc(s.name)+"</strong><br><span class='badge' style='background:"+s.color+"22;color:"+s.color+"'>"+esc(s.badge)+"</span></td>"+
+        "<td style='color:var(--muted)'>"+esc(s.jiraStatus)+"</td>"+
+        "<td>"+dori+"</td><td>"+dodi+"</td><td>"+tags+"</td>"+
+        "</tr>";
+    });
+    t.innerHTML = html+"</tbody>";
+  }
+
+  function renderDefs() {
+    var area = document.getElementById("defs-content");
+    if (area.innerHTML) return;
+    area.innerHTML = STAGES.map(function(s){
+      return "<div style='margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px'>" +
+        "<h3 style='color:#fff;margin-bottom:14px'>"+s.num+". "+esc(s.name)+
+          " <span style='display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:"+s.color+"22;color:"+s.color+";font-weight:600;margin-left:8px'>"+esc(s.badge)+"</span></h3>" +
+        "<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px'>" +
+          "<div><div style='font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);margin-bottom:8px'>DoR</div><ul class='cl dor'>"+liItems(s.dor)+"</ul></div>" +
+          "<div><div style='font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-bottom:8px'>DoD</div><ul class='cl dod'>"+liItems(s.dod)+"</ul></div>" +
+        "</div></div>";
+    }).join("");
+  }
+
+  function renderDashboard() {
+    var area = document.getElementById("dashboard-tips");
+    if (area.innerHTML) return;
+    area.innerHTML = TIPS.map(function(t){
+      return "<div class='tip-card'><div class='icon'>"+t.icon+"</div><h3>"+esc(t.title)+"</h3><p>"+esc(t.desc)+"</p></div>";
+    }).join("");
+  }
+
+  // Tab switching
+  document.getElementById("tabs").addEventListener("click", function(e){
+    var tab = e.target.closest("[data-panel]");
+    if (!tab) return;
+    var pid = tab.getAttribute("data-panel");
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    document.getElementById("panel-"+pid).classList.add("active");
+    tab.classList.add("active");
+    if (pid === "stages")   { renderPipeline("pipeline2","detail2",1); }
+    if (pid === "matrix")   { renderMatrix(); }
+    if (pid === "defs")     { renderDefs(); }
+    if (pid === "dashboard"){ renderDashboard(); }
+  });
+
+  // Init
+  // overview shows glossary only
+})();
+</script>
+</body>
+</html>
